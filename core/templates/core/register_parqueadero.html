@@ -1,0 +1,192 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load form_extras %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Parqueadero Privado</title>
+    <style>
+        .form-errors p { color: #d32f2f; font-weight: 600; margin-bottom: 6px; }
+        .field-error { border: 2px solid #d32f2f !important; background: #fff3f3 !important; }
+        .register-help { color: #2196f3; font-size: 0.98em; margin-top: 2px; display: block; }
+        .register-group { margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    {% block content %}
+    <div class="register-outer">
+        <div class="register-center">
+            <form class="register-form-vianapp" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="form-errors">
+                        <strong>Corrige los siguientes errores para continuar:</strong>
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }}: {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <h2 class="register-title verde">REGISTRO PARQUEADERO PRIVADO</h2>
+                <p class="register-desc">Registra tu parqueadero privado para ofrecer espacios seguros y confiables a nuestros usuarios.</p>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.nombre_dueno.label_tag }}
+                        {% if form.nombre_dueno.errors %}
+                            {{ form.nombre_dueno|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.nombre_dueno }}
+                        {% endif %}
+                        <small class="register-help">{{ form.nombre_dueno.help_text }}</small>
+                    </div>
+                    <div class="register-group">
+                        {{ form.documento_tipo.label_tag }}
+                        {% if form.documento_tipo.errors %}
+                            {{ form.documento_tipo|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.documento_tipo }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.documento_numero.label_tag }}
+                        {% if form.documento_numero.errors %}
+                            {{ form.documento_numero|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.documento_numero }}
+                        {% endif %}
+                        <small class="register-help">{{ form.documento_numero.help_text }}</small>
+                    </div>
+                    <div class="register-group">
+                        {{ form.telefono.label_tag }}
+                        {% if form.telefono.errors %}
+                            {{ form.telefono|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.telefono }}
+                        {% endif %}
+                        <small class="register-help">{{ form.telefono.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.email.label_tag }}
+                        {% if form.email.errors %}
+                            {{ form.email|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.email }}
+                        {% endif %}
+                        <small class="register-help">{{ form.email.help_text }}</small>
+                    </div>
+                    <div class="register-group">
+                        {{ form.password.label_tag }}
+                        {% if form.password.errors %}
+                            {{ form.password|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.password }}
+                        {% endif %}
+                        <small class="register-help">{{ form.password.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.direccion.label_tag }}
+                        {% if form.direccion.errors %}
+                            {{ form.direccion|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.direccion }}
+                        {% endif %}
+                        <small class="register-help">{{ form.direccion.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.nombre_comercial.label_tag }}
+                        {% if form.nombre_comercial.errors %}
+                            {{ form.nombre_comercial|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.nombre_comercial }}
+                        {% endif %}
+                        <small class="register-help">{{ form.nombre_comercial.help_text }}</small>
+                    </div>
+                    <div class="register-group">
+                        {{ form.espacios.label_tag }}
+                        {% if form.espacios.errors %}
+                            {{ form.espacios|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.espacios }}
+                        {% endif %}
+                        <small class="register-help">{{ form.espacios.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.tipos_vehiculos.label_tag }}
+                        {% if form.tipos_vehiculos.errors %}
+                            {{ form.tipos_vehiculos|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.tipos_vehiculos }}
+                        {% endif %}
+                        <small class="register-help">{{ form.tipos_vehiculos.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.latitud.label_tag }}
+                        {% if form.latitud.errors %}
+                            {{ form.latitud|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.latitud }}
+                        {% endif %}
+                        <small class="register-help">{{ form.latitud.help_text }}</small>
+                    </div>
+                    <div class="register-group">
+                        {{ form.longitud.label_tag }}
+                        {% if form.longitud.errors %}
+                            {{ form.longitud|add_class:'field-error' }}
+                        {% else %}
+                            {{ form.longitud }}
+                        {% endif %}
+                        <small class="register-help">{{ form.longitud.help_text }}</small>
+                    </div>
+                </div>
+                <div class="register-group">
+                    {{ form.politicas.label_tag }}
+                    {% if form.politicas.errors %}
+                        {{ form.politicas|add_class:'field-error' }}
+                    {% else %}
+                        {{ form.politicas }}
+                    {% endif %}
+                    <small class="register-help">{{ form.politicas.help_text }}</small>
+                </div>
+                <div class="register-group">
+                    {{ form.foto_dueno.label_tag }}
+                    {% if form.foto_dueno.errors %}
+                        {{ form.foto_dueno|add_class:'field-error' }}
+                    {% else %}
+                        {{ form.foto_dueno }}
+                    {% endif %}
+                    <small class="register-help">{{ form.foto_dueno.help_text }}</small>
+                </div>
+                <div class="register-group">
+                    {{ form.foto_parqueadero.label_tag }}
+                    {% if form.foto_parqueadero.errors %}
+                        {{ form.foto_parqueadero|add_class:'field-error' }}
+                    {% else %}
+                        {{ form.foto_parqueadero }}
+                    {% endif %}
+                    <small class="register-help">{{ form.foto_parqueadero.help_text }}</small>
+                </div>
+                <button type="submit" class="btn-register-main">Registrar parqueadero</button>
+            </form>
+        </div>
+    </div>
+    {% endblock %}
+</body>
+</html>

@@ -1,0 +1,204 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Mapa Parqueadero | VianApp{% endblock %}
+{% block content %}
+{% if messages %}
+  <div id="messages-container" style="position:fixed;top:24px;right:24px;z-index:9999;min-width:260px;">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}" style="border-radius:10px;padding:14px 22px;font-size:1.08rem;box-shadow:0 2px 12px #2196f355;margin-bottom:10px;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  <script>
+    setTimeout(function() {
+      var msg = document.getElementById('messages-container');
+      if(msg) msg.style.display = 'none';
+    }, 3000); // 3 segundos
+  </script>
+{% endif %}
+<div class="container my-4 position-relative" style="z-index: 2;">
+    <div id="map" style="height: 500px; width: 100%; border-radius: 12px; z-index: 1;"></div>
+    <div class="row mt-4" style="display: flex; flex-wrap: wrap; justify-content:center; gap:24px; margin-top:32px;">
+        <div class="col-md-5 col-12" style="min-width:320px; margin-right:2px;">
+            <form method="post" enctype="multipart/form-data" style="margin-bottom:0;">
+                {% csrf_token %}
+                <table class="table table-bordered" style="width:100%; background:#fff; border-radius:12px;">
+                    <tr>
+                        <th>Tarifa / hora</th>
+                        <td><input type="number" min="0" step="100" name="tarifa_hora" value="{{ parqueadero.tarifa_hora|default:'' }}" placeholder="Precio por hora" style="width:100%; padding:6px; border-radius:6px; border:1px solid #ccc;"></td>
+                    </tr>
+                    <tr>
+                        <th>Tarifa / día</th>
+                        <td><input type="number" min="0" step="100" name="tarifa_dia" value="{{ parqueadero.tarifa_dia|default:'' }}" placeholder="Precio por día" style="width:100%; padding:6px; border-radius:6px; border:1px solid #ccc;"></td>
+                    </tr>
+                    <tr>
+                        <th>Cupos disponibles</th>
+                        <td><input type="number" min="0" name="espacios" value="{{ parqueadero.espacios|default:'' }}" placeholder="Modificar cupos" style="width:100%; padding:6px; border-radius:6px; border:1px solid #ccc;"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align:center;">
+                            <button type="submit" class="btn btn-primary" style="margin-top:8px; border-radius:8px; padding:8px 24px; font-weight:600; font-size:1.08rem; background:#2196f3; border:none; color:#fff;">Guardar cambios</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+            <!-- Cuadro de reservas recientes -->
+            <div style="background:#f8fafd;border-radius:12px;box-shadow:0 2px 8px #2196f322;padding:16px 12px;margin-top:18px;">
+                <h5 style="color:#2196f3;font-weight:700;margin-bottom:10px;">Reservas recientes</h5>
+                {% if reservas_parqueadero %}
+                <div style="max-height:180px;overflow-y:auto;">
+                    <table style="width:100%;font-size:0.98rem;">
+                        <thead>
+                            <tr style="background:#e3f2fd;">
+                                <th style="padding:6px 4px;">Nombre</th>
+                                <th>Cédula</th>
+                                <th>Teléfono</th>
+                                <th>Placa</th>
+                                <th>Tipo</th>
+                                <th>Fecha/Hora</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reservas_parqueadero %}
+                            <tr>
+                                <td style="padding:6px 4px;">{{ r.nombre }}</td>
+                                <td>{{ r.cedula }}</td>
+                                <td>{{ r.telefono }}</td>
+                                <td>{{ r.placa }}</td>
+                                <td>{{ r.tipo_vehiculo }}</td>
+                                <td>{{ r.fecha_hora }}</td>
+                                <td>
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="cancelar_reserva_id" value="{{ r.id }}">
+                                        <button type="submit" class="btn btn-danger btn-sm" style="border-radius:6px;padding:4px 10px;font-size:0.98rem;" onclick="return confirm('¿Cancelar esta reserva?')">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="text-muted" style="font-size:0.98rem;">Aún no hay reservas para este parqueadero.</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-5 col-12" style="min-width:320px; margin-left:2px;">
+            <form method="post" enctype="multipart/form-data" style="margin-bottom:0;">
+                {% csrf_token %}
+                <table class="table table-bordered" style="width:100%; background:#fff; border-radius:12px;">
+                    <tr>
+                        <th colspan="2" style="text-align:center;">Información adicional</th>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align:center;">
+                            <img src="{% if parqueadero.foto_dueno %}{{ parqueadero.foto_dueno.url }}{% else %}{% static 'core/img/persona.jpeg' %}{% endif %}" alt="Foto dueño" style="width:70px;height:70px;object-fit:cover;border-radius:50%;margin-bottom:8px;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Correo electrónico</td>
+                        <td><input type="email" name="email" value="{{ parqueadero.email }}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #2196f3;"></td>
+                    </tr>
+                    <tr>
+                        <td>Dirección</td>
+                        <td><input type="text" name="direccion" value="{{ parqueadero.direccion }}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #2196f3;"></td>
+                    </tr>
+                    <tr>
+                        <td>Nombre comercial</td>
+                        <td><input type="text" name="nombre_comercial" value="{{ parqueadero.nombre_comercial }}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #2196f3;"></td>
+                    </tr>
+                    <tr>
+                        <td>Teléfono</td>
+                        <td><input type="text" name="telefono" value="{{ parqueadero.telefono }}" style="width:100%; padding:6px; border-radius:6px; border:1px solid #2196f3;"></td>
+                    </tr>
+                    <tr>
+                        <td>Cambiar foto del parqueadero</td>
+                        <td><input type="file" name="foto_parqueadero" accept="image/*" style="width:100%;"></td>
+                    </tr>
+                    <tr>
+                        <td>Cambiar foto del dueño</td>
+                        <td><input type="file" name="foto_dueno" accept="image/*" style="width:100%;"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align:center;">
+                            <button type="submit" class="btn-reserva" style="margin-top:8px; background:#2196f3; color:#fff; border:none; border-radius:8px; padding:8px 24px; font-weight:600; font-size:1.08rem;">Guardar cambios</button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+</div>
+<style>
+    .table-bordered {
+        box-shadow: 0 6px 24px rgba(33, 150, 243, 0.18);
+        border: none !important;
+        background: linear-gradient(135deg, #f8fafd 80%, #e3f2fd 100%);
+        overflow: hidden;
+    }
+    .table-bordered th {
+        background: #2196f3;
+        color: #fff;
+        font-weight: 700;
+        border: none !important;
+        font-size: 1.08rem;
+        padding: 14px 10px;
+        letter-spacing: 0.5px;
+    }
+    .table-bordered td {
+        border: none !important;
+        background: #fff;
+        font-size: 1.05rem;
+        padding: 12px 10px;
+    }
+    .table-bordered input[type="number"] {
+        border: 1.5px solid #2196f3;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 1.05rem;
+        background: #e3f2fd;
+        transition: border 0.2s;
+    }
+    .table-bordered input[type="number"]:focus {
+        border: 2px solid #43a047;
+        background: #fff;
+    }
+</style>
+<!-- Leaflet CDN -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Coordenadas del parqueadero desde el backend
+        var lat = parseFloat("{{ parqueadero.latitud|default:'0' }}");
+        var lng = parseFloat("{{ parqueadero.longitud|default:'0' }}");
+        var direccion = "{{ parqueadero.direccion|escapejs }}";
+        var nombre = "{{ parqueadero.nombre_comercial|default:parqueadero.direccion|escapejs }}";
+        var telefono = "{{ parqueadero.telefono|escapejs }}";
+        var foto = "{% if parqueadero.foto_parqueadero %}{{ parqueadero.foto_parqueadero.url }}{% else %}{% static 'core/img/imgparking1.jpg' %}{% endif %}";
+        var popupContent = `<div style='text-align:center;'>
+            <strong>${nombre}</strong><br>
+            <span style='font-size:0.95em;'>${direccion}</span>
+            <br><span style='font-size:0.95em;'>Tel: ${telefono}</span>
+            <br><img src="${foto}" alt="Foto Parqueadero" style="width:80px;height:60px;object-fit:cover;border-radius:6px;margin-top:6px;">
+        </div>`;
+        var map = L.map('map').setView([lat, lng], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        if (!isNaN(lat) && !isNaN(lng)) {
+            var marker = L.marker([lat, lng]).addTo(map).bindPopup(popupContent).openPopup();
+        }
+        // Recarga automática cada 20 segundos
+        setInterval(function() {
+            window.location.reload();
+        }, 20000); // 20000 ms = 20 segundos
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión</title>
+</head>
+<body>
+    {% block content %}
+    <div class="login-outer">
+        <div class="login-center">
+            <form class="register-form-vianapp" method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="form-errors">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }}: {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <h2 class="register-title verde">INICIAR SESIÓN</h2>
+                <p class="register-desc">Introduce tus datos para acceder a tu cuenta.</p>
+                <div class="register-row" style="flex-direction:column; gap:18px; align-items:center;">
+                    <div class="register-group" style="width:100%; max-width:340px;">
+                        {{ form.username.label_tag }}
+                        {{ form.username }}
+                    </div>
+                    <div class="register-group" style="width:100%; max-width:340px;">
+                        {{ form.password.label_tag }}
+                        {{ form.password }}
+                    </div>
+                </div>
+                <div class="login-links">
+                    <a href="{% url 'password_reset_request' %}" class="login-forgot">¿Has olvidado la contraseña?</a>
+                </div>
+                <button type="submit" class="btn-register-main">Iniciar</button>
+            </form>
+            <div class="login-btns">
+                <a href="{% url 'register' %}" class="btn-login-secondary">Crear cuenta</a>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+</body>
+</html>

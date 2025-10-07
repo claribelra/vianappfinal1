@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta</title>
+</head>
+<body>
+    {% block content %}
+    <div class="register-outer">
+        <div class="register-center">
+            <form class="register-form-vianapp" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.errors %}
+                    <div class="form-errors">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }}: {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <h2 class="register-title verde">CREAR CUENTA</h2>
+                <p class="register-desc">Regístrate para recibir correos electrónicos y ser<br>el primero en recibir contenido nuevo<br>y ofertas exclusivas.</p>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.nombres.label_tag }}
+                        {{ form.nombres }}
+                    </div>
+                    <div class="register-group">
+                        {{ form.apellidos.label_tag }}
+                        {{ form.apellidos }}
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                    </div>
+                    <div class="register-group">
+                        {{ form.telefono.label_tag }}
+                        {{ form.telefono }}
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.genero.label_tag }}
+                        {{ form.genero }}
+                    </div>
+                    <div class="register-group">
+                        {{ form.cedula.label_tag }}
+                        {{ form.cedula }}
+                    </div>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.departamento.label_tag }}
+                        {{ form.departamento }}
+                    </div>
+                    <div class="register-group">
+                        {{ form.municipio.label_tag }}
+                        {{ form.municipio }}
+                    </div>
+                </div>
+                <div class="register-group">
+                    <label for="placa">Tarjeta de propiedad de tu vehículo*</label>
+                    <div class="register-placa-row">
+                        {{ form.placa }}
+                        {{ form.tarjeta }}
+                    </div>
+                    <small class="register-help">Escribe tu placa y sube una foto de la tarjeta de propiedad para confirmar que eres su dueño y así podrás reservar sin ningún problema.</small>
+                </div>
+                <div class="register-row">
+                    <div class="register-group">
+                        {{ form.username.label_tag }}
+                        {{ form.username }}
+                    </div>
+                    <div class="register-group">
+                        {{ form.password.label_tag }}
+                        {{ form.password }}
+                    </div>
+                </div>
+                <!-- Eliminado el campo de rol para que el usuario no pueda elegirlo manualmente -->
+                <div style="text-align:center; margin-bottom:12px;">
+                    <a href="{% url 'register_parqueadero' %}" style="color:#43a047; font-weight:600; text-decoration:underline; font-size:1rem;">Registrarse como parqueadero</a>
+                </div>
+                <button type="submit" class="btn-register-main">Crear cuenta</button>
+            </form>
+            <div class="login-btns">
+                <a href="{% url 'register' %}" class="btn-login-secondary">Crear cuenta</a>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+</body>
+</html>
